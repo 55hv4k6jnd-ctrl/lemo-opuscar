@@ -4,6 +4,8 @@ Ghi chú học được ngày 23/12/2026, kèm bài tập chạy được bằng
 
 **Học tiếp phần nâng cao, từ nhân vật tới cả bộ phim:** [LAM-PHIM.md](LAM-PHIM.md) (máy quay, dựng cảnh, ánh sáng, diễn xuất, âm thanh, hậu kỳ).
 
+**Làm phim có thoại, học từ kênh GLITCH:** [HOC-GLITCH.md](HOC-GLITCH.md), kèm công cụ giọng Việt `giong_viet.py`.
+
 Ký hiệu nguồn: ✅ đã đọc nội dung · 🔗 đã kiểm tra link còn sống, chưa xem nội dung.
 
 ## 1. Kỹ thuật làm chuyển động mượt và thật

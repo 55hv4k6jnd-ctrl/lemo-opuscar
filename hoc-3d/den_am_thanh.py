@@ -15,12 +15,12 @@ def curve(pts): return np.interp(T, [p[0] for p in pts], [p[1] for p in pts])
 # ---------- 1. không khí: gió, dế, phố xa. Lặng dần trước tiếng mèo và trước tiếng "tách" ----------
 wind = band(noise(L), 120, 520); wind /= abs(wind).max(); wind *= .55+.45*np.sin(2*np.pi*.11*T+1)*np.sin(2*np.pi*.043*T)
 gw = curve([(0, .0), (.4, .30), (4.2, .30), (4.7, .10), (5.6, .12), (6.6, .24), (10.6, .22), (11.15, .03), (11.9, .02), (12.4, .07), (22, .06)])
-for c, p in((0, 1.), (1, .82)): BUS['nen'][:, c] += np.roll(wind, c*900)*gw*p
+for c, p in((0, 1.), (1, .82)): BUS['nen'][:, c] += np.roll(wind, c*900)*gw*p*.45
 gc = curve([(0, 0), (.6, 1), (4.3, 1), (4.75, .12), (5.7, .2), (7, .8), (10.7, .8), (11.2, .0), (13, .0), (15, .35), (22, .35)]); chirp = np.zeros(L)
 for t0 in np.arange(.3, K.END, .92):
     for k in range(4): x = np.sin(2*np.pi*4300*tt(.03))*np.sin(np.pi*tt(.03)/.03)**2; i = int((t0+k*.055+rng.uniform(0, .01))*SR); chirp[i:i+len(x)] += x[:L-i]
 BUS['nen'] += (chirp*gc)[:, None]*[.018, .034]
-city = band(noise(L), 60, 240); city /= abs(city).max(); BUS['nen'] += (city*curve([(0, .1), (11, .06), (11.5, .01), (13.2, .05), (15, .16), (22, .12)]))[:, None]
+city = band(noise(L), 60, 240); city /= abs(city).max(); BUS['nen'] += (city*curve([(0, .035), (11, .025), (11.5, .004), (13.2, .02), (15, .07), (22, .05)]))[:, None]
 # ---------- 2. tiếng động khớp hình ----------
 def step(t, g=1., pan=0.):
     d = tt(.16); add('dong', np.sin(2*np.pi*(62*d+2.2*np.exp(-d*40)))*np.exp(-d*30), t, .24*g, pan, .25); n = band(noise(len(d)), 700, 3200)*np.exp(-d*45); add('dong', n/abs(n).max(), t, .085*g, pan, .3); n = band(noise(len(d)), 900, 2600)*np.exp(-((d-.055)/.02)**2); add('dong', n/abs(n).max(), t, .04*g, pan, .2)
@@ -47,7 +47,7 @@ def pop(t, m, g, pan): d = tt(1.3); f = 440*2**((m-69)/12); add('nhac', (np.sin(
 sc = [74, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98]                                                                                             # Rê trưởng ngũ cung: mỗi cụm đèn một nốt
 ev = [(t, sc[i], .075) for i, t in enumerate(sorted(K.LIT['lan']))]+[(K.LIT['sign'], 74, .10), (K.LIT['sign']+.02, 81, .08)]+[(K.LIT['bulb0']+k*.105, sc[(k*2+3) % 11], .036) for k in range(13)]+[(K.LIT['win0']+k*.13+rng.uniform(0, .05), sc[int(rng.integers(5, 11))], .022) for k in range(12)]
 for i, (t, m, g) in enumerate(ev): pop(t, m, g, .7*math.sin(i*2.4))
-pur0 = tt(K.END-16.3); pr = band(noise(len(pur0)), 40, 260); pr /= abs(pr).max(); br = .5+.5*np.sin(2*np.pi*pur0/1.3-1.2); add('dong', pr*(.5+.5*np.sign(np.sin(2*np.pi*25*pur0))*.7)*(.35+.65*br)*np.minimum(1, pur0/.5), 16.35, .16, -.35)    # mèo gừ gừ theo nhịp vuốt
+pur0 = tt(K.END-16.3); pr = band(noise(len(pur0)), 60, 620); pr /= abs(pr).max(); br = .5+.5*np.sin(2*np.pi*pur0/1.3-1.2); add('dong', pr*(.55+.45*np.tanh(2.2*np.sin(2*np.pi*25*pur0)))*(.35+.65*br)*np.minimum(1, pur0/.5), 16.35, .16, -.35)    # mèo gừ gừ theo nhịp vuốt
 for t in(18.02, 18.24): x = tt(.13); f = 330*(1+.12*np.sin(np.pi*x/.13)); o = sum(np.sin(h*2*np.pi*np.cumsum(f)/SR)*np.exp(-((h*330-900)/500)**2) for h in range(1, 9)); add('dong', o/abs(o).max()*np.sin(np.pi*x/.13), t, .045, .25, .3)
 # ---------- 3. nhạc: vài nốt cô đơn (Si thứ) -> im -> nở ra Rê trưởng ----------
 def piano(m, t, g, d=2.6, pan=0., soft=1.):
