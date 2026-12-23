@@ -13,7 +13,9 @@ def mat(h,rough=.55,emit=0,sss=0):
     if k in M: return M[k]
     m=bpy.data.materials.new(h); m.use_nodes=True; b=m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value=srgb(h); b.inputs['Roughness'].default_value=rough
-    if emit: b.inputs['Emission Color'].default_value=srgb(h); b.inputs['Emission Strength'].default_value=emit
+    if emit:
+        b.inputs['Emission Color'].default_value=srgb(h); nt=m.node_tree; oi=nt.nodes.new('ShaderNodeObjectInfo'); mu=nt.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=emit
+        nt.links.new(oi.outputs['Color'],mu.inputs[0]); nt.links.new(mu.outputs[0],b.inputs['Emission Strength'])
     if sss: b.inputs['Subsurface Weight'].default_value=sss; b.inputs['Subsurface Radius'].default_value=(.2,.08,.05)
     M[k]=m; return m
 def fin(o,m,parent,loc,rot):
@@ -98,6 +100,8 @@ shut=[tube([(.24*math.cos(R(a)),0,.07*math.sin(R(a))+.03) for a in range(195,346
 ball((.085,.08,.065),(0,HF-.02,.62),SKIND,head)
 # mouths: smile / talk / grin
 smile=tube([(.24*math.cos(R(a)),0,.13*math.sin(R(a))) for a in range(200,341,10)],.024,INK,head,(0,HF-.005,.45))
+frown=tube([(.17*math.cos(R(a)),0,.10*math.sin(R(a))-.06) for a in range(25,156,10)],.024,INK,head,(0,HF-.005,.42)); flat=tube([(.115*math.cos(R(a)),0,.022*math.sin(R(a))) for a in range(15,166,15)],.020,INK,head,(0,HF-.005,.40))
+for o in(frown,flat): o.hide_render=o.hide_viewport=True                # chỉ hiện khi phim gọi tới
 talk=empty((0,HF,.36),head); poly(ell(.15,.13),(0,0,0),INK,talk,.02); poly(ell(.09,.05),(0,-.012,-.065),CHK,talk,.02)
 grin=empty((0,HF,.45),head); poly(ell(.33,.27,30,180,360),(0,0,0),INK,grin,.02)
 poly(ell(.17,.075),(0,-.012,-.175),CHK,grin,.02); poly([(-.295,-.015),(.295,-.015),(.265,-.09),(-.265,-.09)],(0,-.014,0),WHITE,grin,.02)
@@ -115,11 +119,12 @@ box((30,30,.2),(0,8,-.0),mat('565B85',.8),None,0)
 for i in range(-6,7):
     for j in range(-3,7): box((.96,.96,.06),(i*1.0+(j%2)*.5,j*1.0,.1),mat(random.choice(['7A7FA6','6E7399','868BB0']),.75),None,.03)
 # buildings
+windows=[]; bulbs=[]; globes=[]
 for i,(x,y,w,h,c) in enumerate([(-6.6,12,3,7.5,'4A4E94'),(-3.9,14,2.6,9.5,'3A3F82'),(-1.2,13,2.7,7,'5A5AA0'),(1.8,14.5,2.8,10,'40458C'),(4.6,12.5,2.8,8,'54509A'),(7.4,13,3,9,'353A78')]):
     box((w,2,h),(x,y,h/2),mat(c,.8),None,.08)
     for a in range(3):
         for b in range(int(h/1.2)-1):
-            if random.random()<.75: box((.42,.1,.55),(x+(a-1)*w*.29,y-1.02,1.2+b*1.15),mat('FFD36B',.5,1.6) if random.random()<.6 else mat('2B2F66',.6),None,.03)
+            if random.random()<.75: windows.append(box((.42,.1,.55),(x+(a-1)*w*.29,y-1.02,1.2+b*1.15),mat('FFD36B',.5,1.6) if random.random()<.6 else mat('2B2F66',.6),None,.03))
 # trees
 for x,y,k in[(-3.6,6,1.1),(3.9,6.6,1.2),(-5.4,8,1.3),(5.8,8.5,1.3)]:
     cyl(.16*k,2.4*k,(x,y,1.2*k),WOODD)
@@ -131,7 +136,7 @@ box((5.0,.7,1.3),(0,SY+.3,.65),TEAL,None,.08); box((5.3,.95,.14),(0,SY+.25,1.36)
 for i in range(11): box((.05,.05,1.05),(-2.3+i*.46,SY-.07,.65),TEALD,None,.015)
 for i in range(11):
     c=mat('E8483F') if i%2 else CREAM; x=-2.6+i*.52; box((.52,1.9,.09),(x,SY-.3,4.5),c,None,.02,rot=(20,0,0)); cyl(.26,.09,(x,SY-1.2,4.09),c,rot=(90,0,0),bev=.02)
-box((2.6,.12,.6),(0,SY-1.0,5.35),NAVY,None,.06); e=empty((0,SY-1.08,5.35)); text('PHỞ ĐÊM',.4,(0,0,0),mat('FFD36B',.5,3),e)
+box((2.6,.12,.6),(0,SY-1.0,5.35),NAVY,None,.06); e=empty((0,SY-1.08,5.35)); signtxt=text('PHỞ ĐÊM',.4,(0,0,0),mat('FFD36B',.5,3),e)
 # pots, bowls on the shelf
 cyl(.42,.6,(-1.75,SY+.2,1.75),mat('C8D0D4',.25),r2=.42); cyl(.45,.07,(-1.75,SY+.2,2.08),mat('E4EAEC',.25)); ball((.07,.07,.07),(-1.75,SY+.2,2.16),INK)
 for i in range(5): cyl(.18,.13,(1.55,SY+.1,1.5+i*.1),CREAM if i%2 else TEAL,r2=.32,bev=.015)
@@ -143,12 +148,12 @@ for x,y in[(-2.15,.9),(2.2,1.1)]:
 # lanterns on a cord + string bulbs
 lan=[]
 for x,y,z,c in[(-1.9,1.6,3.75,'F0453A'),(2.75,1.9,3.75,'F0453A'),(-1.15,2.3,3.85,'FFB02E'),(.1,2.4,4.0,'F0453A')]:
-    p=empty((x,y,z+.75)); lan.append(p); cyl(.012,.6,(0,0,-.3),INK,p,bev=0); ball((.33,.33,.29),(0,0,-.78),mat(c,.5,1.3),p)
+    p=empty((x,y,z+.75)); lan.append(p); cyl(.012,.6,(0,0,-.3),INK,p,bev=0); g=ball((.33,.33,.29),(0,0,-.78),mat(c,.5,1.3),p); globes.append(g)
     for z2 in(-.5,-1.06): cyl(.14,.07,(0,0,z2),YEL,p,bev=.015)
     cyl(.03,.25,(0,0,-1.2),YEL,p,r2=.015,bev=0)
 def cord(a,b,sag,n):
     a,b=Vector(a),Vector(b); pt=[a.lerp(b,i/n)-Vector((0,0,sag*4*(i/n)*(1-i/n))) for i in range(n+1)]; tube([tuple(p) for p in pt],.012,INK)
-    for i,p in enumerate(pt[1:-1]): ball((.06,.06,.075),p-Vector((0,0,.08)),mat(['FFE08A','FF8F6B','8FE3D0'][i%3],.4,5))
+    for i,p in enumerate(pt[1:-1]): bulbs.append(ball((.06,.06,.075),p-Vector((0,0,.08)),mat(['FFE08A','FF8F6B','8FE3D0'][i%3],.4,5)))
 cord((-5,5.2,5.6),(0,4.6,6.0),.6,14); cord((0,4.6,6.0),(5,5.4,5.5),.6,14)
 # ---------- đạo cụ của bài nhảy ----------
 sp5=[((.3 if i%2==0 else .15)*math.cos(R(90+36*i)),(.3 if i%2==0 else .15)*math.sin(R(90+36*i))) for i in range(10)]
@@ -156,9 +161,10 @@ star3=empty(); q=poly(sp5,(0,0,0),mat('FFC93A',.35,.55),star3,.16); bv=q.modifie
 sparks=[empty() for _ in range(10)]; [ball((.055,.055,.055),(0,0,0),mat(['FFE58A','FF8F6B','FFFFFF'][i%3],.4,2.5),p) for i,p in enumerate(sparks)]
 puffs=[empty() for _ in range(9)]; [ball((.13,.13,.11),(0,0,0),mat('C9C3DA',.9),p) for p in puffs]
 # ---------- light ----------
+LAMPS=[]
 def area(loc,to,e,size,h):
     l=bpy.data.lights.new('a','AREA'); l.energy=e; l.size=size; l.color=srgb(h)[:3]; o=bpy.data.objects.new('a',l); S.collection.objects.link(o)
-    o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
+    o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); LAMPS.append(l); return o
 area((-3.6,-5,5.2),(0,0,2),520,1.8,'FFE2BC'); area((4.5,-3,2.6),(0,0,2),130,3,'9FB4FF'); area((2.8,2.2,4.6),(0,0,2.4),420,1.2,'FF9A5A'); area((-2.8,2,4.2),(0,0,2.4),260,1.2,'FF7FA8')
 area((0,1.0,3.9),(0,3.2,1.2),130,2,'FFC27A'); area((0,3,9),(0,13,3),900,5,'8FA0FF')
 W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; nt=W.node_tree; bg=nt.nodes['Background']

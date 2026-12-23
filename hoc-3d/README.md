@@ -2,6 +2,8 @@
 
 Ghi chú học được ngày 23/12/2026, kèm bài tập chạy được bằng code. **Agent làm phim 3D có nhân vật: đọc mục 1 và 2 trước khi diễn hoạt, dùng lại `motion.py`.**
 
+**Học tiếp phần nâng cao, từ nhân vật tới cả bộ phim:** [LAM-PHIM.md](LAM-PHIM.md) (máy quay, dựng cảnh, ánh sáng, diễn xuất, âm thanh, hậu kỳ).
+
 Ký hiệu nguồn: ✅ đã đọc nội dung · 🔗 đã kiểm tra link còn sống, chưa xem nội dung.
 
 ## 1. Kỹ thuật làm chuyển động mượt và thật
@@ -94,3 +96,21 @@ python ghep.py out so_sanh.mp4                      # ghép cạnh nhau, kèm ti
 ```
 
 `rig.py` là nhân vật và quán phở, `nhay.py` là diễn xuất, `dung_phim.py` chuyển thành keyframe Blender (đặt `BLEND=ten.blend` để lưu file mở được trong Blender). Font Be Vietnam Pro theo giấy phép SIL OFL 1.1.
+
+## 6. Bài mẫu nâng cao: phim ngắn *Đèn cuối phố*
+
+```sh
+python den_kich_ban.py                              # soát dựng cảnh, chân, tay trong 3 giây, chưa render
+python den_dung.py out/thu s:30,130,460             # ảnh thử vài khung (PCT=50 để nhỏ lại)
+PCT=36 SPP=3 EVERY=2 python den_dung.py out/nhap    # animatic
+PCT=100 SPP=5 python den_dung.py out/phim           # render thật; chạy lại sẽ làm tiếp chỗ dở
+python den_am_thanh.py a.wav && python den_hau_ky.py out/phim a.wav phim.mp4
+```
+
+| File | Dùng lại cho phim khác |
+|---|---|
+| `dien_vien.py` | bộ máy diễn: đưa tư thế theo thời gian, tự thêm lò xo, thở, IK; `Walk` (đi), `step_to` (bước tại chỗ) |
+| `may_quay.py` | `Shot`, máy bám trễ, `soat()` soát lỗi dựng |
+| `dung_khop.py` | chuyển trạng thái thành keyframe Blender, gộp khối cho nhẹ |
+| `ty_le_sang.py` | đo tỉ lệ sáng trên mặt nhân vật |
+| `meo.py` | nhân vật mèo |
