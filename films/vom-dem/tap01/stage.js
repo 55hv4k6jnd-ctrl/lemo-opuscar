@@ -7,13 +7,15 @@ const CF={bo:'bo',me:'me',on:['ong_noi','ongNoi'],bn:['ba_noi','baNoi'],og:['ong
 export const NEW={}; // tao lazily
 export async function load(){for(const k in CF){const[f,n]=[].concat(CF[k],CF[k]).slice(0,2);try{const m=MODS[k]=await import(`../lib/chars/${f}.js`);NEW[k]=m[n||f]||m[f]}catch(e){console.log('thieu',f,e.message.slice(0,90));const m=await import('../lib/chars/bo.js');NEW[k]=()=>{const c=m.bo();const s={me:.93,on:.86,bn:.8,og:.94,bg:.68,ct:.5}[k]||1;c.g.scale.setScalar(s);return c}}}
  for(const[f,ns]of[['kitchen',['kitchen','photoTable']],['yard',['yard','bicycle']],['city',['city']],['dome',['dome']],['hosp',['hosp','hospOut']],['tower',['tower']],['womb',['womb','fetus']]])try{const m=await import(`../lib/sets/${f}.js`);for(const n of ns)if(m[n])NEW[n]=m[n]}catch(e){console.log('thieu set',f,e.message.slice(0,90))}
+ if(Q.get('tet')!=='0')TET=await import('../lib/bien_the/tet.js');
  try{MODS.cudan=await import('../lib/chars/cudan.js')}catch(e){}
  if(MODS.me?.NGOI){const{hL,hR,...q}=MODS.me.NGOI;for(const k in SIT)delete SIT[k];Object.assign(SIT,q);for(const k in HOLDK)delete HOLDK[k];Object.assign(HOLDK,MODS.me.BE)}
  try{CUES=await(await fetch('/v/tap01/audio/cues.json')).json()}catch(e){}}
 export let CUES=null;
-export const ch=k=>{if(!CH[k]){const c=CH[k]=NEW[k]();S.add(c.g);if(c.head&&c.d){c.pose({});c.HY=c.head.position.y;c.HZ=c.head.position.z}}CH[k].g.visible=true;return CH[k]};
+export let TET=null;const TETON={v:0};export const tet=on=>{if(!TET||TETON.v===on)return;TETON.v=on;for(const k in CH)CH[k].tet?.(on);for(const k in SET)SET[k].tet?.(on)}; // bien the Tet: bat/tat ca nha + boi canh
+export const ch=k=>{if(!CH[k]){const c=CH[k]=NEW[k]();if(TET?.NV[k]){TET.NV[k](c);c.tet(TETON.v)}S.add(c.g);if(c.head&&c.d){c.pose({});c.HY=c.head.position.y;c.HZ=c.head.position.z}}CH[k].g.visible=true;return CH[k]};
 const EMPTY={g:new THREE.Group(),A:{},P:{},update(){},light:'san'};
-export const set=n=>{if(!SET[n]){const s=SET[n]=NEW[n]?NEW[n]():(()=>{const g=new THREE.Group(),f=mesh(new THREE.PlaneGeometry(60,60),mat(0xcfa77c,.95));f.rotation.x=-PI/2;g.add(f);return{...EMPTY,g}})();S.add(s.g)}SET[n].g.visible=true;return SET[n]};
+export const set=n=>{if(!SET[n]){const s=SET[n]=NEW[n]?(TET?.BC[n]?(q=>(TET.BC[n](q),q.tet(TETON.v),q))(NEW[n]()):NEW[n]()):(()=>{const g=new THREE.Group(),f=mesh(new THREE.PlaneGeometry(60,60),mat(0xcfa77c,.95));f.rotation.x=-PI/2;g.add(f);return{...EMPTY,g}})();S.add(s.g)}SET[n].g.visible=true;return SET[n]};
 const props=[];export const prop=(o)=>{props.push(o);S.add(o);return o};
 export function hideAll(){for(const k in CH)CH[k].g.visible=false;for(const k in SET)SET[k].g.visible=false;for(const p of props)p.visible=false;key.intensity=fill.intensity=0}
 // ---------- dien

@@ -17,3 +17,9 @@ Soft plush 3D chibi, honey sun, luffa green, powder pink, warm wood, terracotta;
 
 ## Set module contract
 `export function kitchen(){ return {g:Group, A:{anchorName:Vector3|{p,yaw}}, P:{propName:object}, update(t,st={}), light:'bepsang'} }` `update` takes explicit state only (no hidden memory between frames; frames are rendered out of order by several workers). Lamps: emissive materials + at most the shared `key`/`fill` point lights (never add new lights, each extra light slows every material). Budget per set: < 450 draw calls and < 900k triangles in view; merge static geometry (`BufferGeometryUtils.mergeGeometries` or InstancedMesh). Shadows: `castShadow` only on things that matter. Rough edges must be bevelled (rbox), surfaces textured (canvasTex/normalTex), nothing floating or intersecting.
+
+## Biến thể Tết (`lib/bien_the/tet.js`)
+- Tự nạp khi dựng tập 1; xem bản gốc: thêm `tet=0` vào query. `film.js` tắt Tết trước giây 50 và trong hồi tưởng (358–420 s).
+- `NV.<khoá>(ch)` và `BC.<khoá>(s)` gắn đồ Tết vào nhân vật / bối cảnh vừa tạo, rồi `ch.tet(0|1)`, `s.tet(0|1)` để tắt / bật.
+- Ngoại lệ của luật "không chữ trong hình": câu đối, chữ Phúc, cờ cây nêu.
+- Xem thử: `node thu.cjs tap01/xem_tet thu/tet 1280 - 0 1 2 3 4 5 10`. Pháo hoa khớp các mốc tiếng nổ trong `tap01/audio/foley.py`.
