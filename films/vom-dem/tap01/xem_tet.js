@@ -1,0 +1,6 @@
+// xem thu bien the Tet: node thu.cjs tap01/xem_tet thu/tet 900 - 0 1 2 ...   0-2 bep, 3-5 san, 6-8 pho, 10 ca nha dung trong san, 11.. tung nguoi
+import * as G from './stage.js';import {LIGHTS} from '../lib/core.js';import {bep} from './hoi2.js';import {san} from './hoi1.js';G.LTS_(LIGHTS);await G.load();const {V}=G;
+const C=[['k',[0,1.5,5.4],[0,1.2,-1],44],['k',[1.2,1.6,2.6],[-2.6,1.2,-1.6],55],['k',[-1.4,1.6,2.4],[3,1.1,-.6],55],['y',[.6,1.6,4.6],[.6,1.5,-3],58],['y',[3.4,2.2,-2.0],[-1.5,1.3,5],58],['y',[-3,1.6,2.6],[2.5,1.4,-2.8],55]],N=['on','bn','bo','me','og','bg'];
+window.frame=t=>{G.hideAll();G.tet(1);const c=C[t|0];let f=4;if(c){c[0]==='k'?bep(1,{front:0},undefined,4,[0,1,-.5]):san(1,{},'san',6,[0,1,0]);G.look(V(...c[1]),V(...c[2]),c[3])}
+ else{san(1,{door:.0},'san',3,[1,1,-.6]);const k=t-11|0;if(t<11){N.forEach((n,i)=>{const o=G.ch(n);G.tet(1);o.pose({x:-1.2+i*.88,z:-.5,yaw:(2.5-i)*.05,...G.DOWN(n),smile:.9,open:i%2*.3})});G.look(V(1,1.15,4.2),V(1,.85,-.5),44);f=4.7}else{const n=N[k%6],o=G.ch(n);G.tet(1);o.pose({x:1,z:0,yaw:(t%1)*2*Math.PI,...G.DOWN(n),smile:.8});G.look(V(1,1.05,3.3),V(1,.85,0),34);f=3.3}}
+ G.render({focus:f,ap:0});return document.querySelector('canvas').toDataURL('image/jpeg',.9)};window.done=1;
