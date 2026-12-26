@@ -1,0 +1,4 @@
+import * as G from './stage.js';import {LIGHTS} from '../lib/core.js';G.LTS_(LIGHTS);await G.load();
+const dem=(n,o)=>o.traverse(m=>{const g=m.geometry;if(!g||!g.attributes?.position)return;const N=g.attributes.normal,P=g.attributes.position;let a=0,z=0,w=null;for(let i=0;i<P.count;i++){const p=P.getX(i)+P.getY(i)+P.getZ(i);if(!isFinite(p))a++;if(N){const l=Math.hypot(N.getX(i),N.getY(i),N.getZ(i));if(!(l>1e-4)){z++;w??=[P.getX(i),P.getY(i),P.getZ(i)].map(v=>+v.toFixed(2))}}}if(a||z)console.log('NAN',n,m.name,m.material.type,'pos',a,'nor0',z,'/',P.count,w)});
+for(const k of['kitchen','yard','city','dome','hosp','hospOut','tower','womb','photoTable','bicycle'])try{const s=G.NEW[k]();dem(k,s.g)}catch(e){console.log('NAN loi',k,e.message)}
+for(const k of['bo','me','on','bn','og','bg','ct','be'])dem(k,G.ch(k).g);window.frame=()=>'data:,';window.done=1;

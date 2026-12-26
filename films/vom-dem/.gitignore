@@ -1,0 +1,12 @@
+node_modules/
+package-lock.json
+/thu/
+/fr*/
+/cu/
+/refs/
+*.wav
+*.npy
+*.log
+/tap01/audio/samples/
+/tap01/audio/work/
+__pycache__/

@@ -1,0 +1,3 @@
+import * as G from './stage.js';import {LIGHTS} from '../lib/core.js';import {bep} from './hoi2.js';import {san} from './hoi1.js';G.LTS_(LIGHTS);await G.load();const {V}=G;
+const C=[['k',[0,1.5,5.4],[0,1.2,-1],44],['k',[1.2,1.6,2.6],[-2.6,1.2,-1.6],55],['k',[-1.4,1.6,2.4],[3,1.1,-.6],55],['y',[.2,1.6,4.0],[.4,1.6,-3],58],['y',[3.4,2.2,-2.0],[-1.5,1.3,5],58],['y',[-3,1.6,2.6],[2.5,1.4,-2.8],55]];
+window.frame=t=>{G.hideAll();const c=C[t|0];c[0]==='k'?bep(1,{front:0},undefined,4,[0,1,-.5]):san(1,{},'san',6,[0,1,0]);G.look(V(...c[1]),V(...c[2]),c[3]);G.render({focus:4,ap:0});return document.querySelector('canvas').toDataURL('image/jpeg',.9)};window.done=1;
