@@ -1,0 +1,8 @@
+// xem nhan vat: ?c=bo&v=0 (goc quay) hoac mt=1 (bang bieu cam)
+import {THREE,V,PI,S,C,Q,look,light,sunAt,render,shotJPG,mesh,mat,key,fill} from './core.js';
+const id=Q.get('c')||'bo',L=Q.get('l')||'bepsang';const M=await import('./chars/'+id+'.js');const fn=Object.values(M).find(v=>typeof v==='function'&&v.name===(Q.get('fn')||({mo_be:'moBe'}[id]||id)))||Object.values(M).find(v=>typeof v==='function');
+const ch=fn();S.add(ch.g);const be=id==='mo_be';const fl=mesh(new THREE.CircleGeometry(6,64),mat(0xd9b48c,.95));fl.rotation.x=-PI/2;S.add(fl);if(be)ch.g.position.y=.17;
+light(L);const H=+(Q.get('h')||(be?.42:1.7));
+const E=[{},{smile:.9,open:.55,teeth:.6},{smile:1,happy:1,lid:1,open:.7,teeth:1,brow:.6},{lid:.05,wide:1,brow:1,open:.35,round:1,smile:0,pup:.45},{smile:-.6,brow:.3,browT:-1,gx:-.3,gy:.4,wet:1},{lid:.35,browT:1,brow:-.6,smile:-.3,tilt:-.35},{lid:1,smile:.4},{blinkL:1,happyL:1,smile:.8,skew:.6,gx:.4}];
+window.frame=t=>{const cu=Q.get('cu');const P=cu?E[Math.round(t)%8]:t>=10?{hL:[.5,1.3,.1],hR:[-.35,.9,.35],hp:.1,hy:.3,lean:.1,twist:.2,fL:[.12,0,.3],fR:[-.1,.1,-.2],smile:.9,open:.5,gL:0,gR:.9}:{hL:be?undefined:[.36,.62,.08],hR:be?undefined:[-.36,.62,.08],armL:be?1:0,armR:be?.6:0,breath:0};for(const k in P)if(P[k]===undefined)delete P[k];ch.pose({...P});const a=cu?+(Q.get('v')||.3):t*PI/4;const hp=ch.head.getWorldPosition(V());const T=cu?hp:V(0,H*.53,0);const D=cu?H*(be?2.0:1.35):H*2.2;const p=T.clone().add(V(Math.sin(a)*D,H*(cu?.06:.10),Math.cos(a)*D));look(p,T,cu?28:26);sunAt(T,H*1.1);key.intensity=0;fill.intensity=0;render({focus:hp.clone().add(V(0,0,H*.1)),ap:.35});return shotJPG()};
+window.done=1;
